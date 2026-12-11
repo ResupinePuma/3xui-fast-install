@@ -39,6 +39,7 @@ _run_step() {
 
 _run_step "Prereqs"     "$SCRIPT_DIR/prereqs.sh"
 _run_step "BBR"         "$SCRIPT_DIR/bbr.sh"
+_run_step "SSH Port Remap" "$SCRIPT_DIR/ssh_remap.sh"
 _run_step "UFW"         "$SCRIPT_DIR/ufw.sh"
 _run_step "WARP"        "$SCRIPT_DIR/warp.sh"
 _run_step "Opera Proxy" "$SCRIPT_DIR/opera-proxy.sh"
@@ -66,6 +67,7 @@ Selfsteal      : https://${DOMAIN}
 WARP SOCKS5    : 127.0.0.1:${WARP_PROXY_PORT}
 Opera SOCKS5   : 127.0.0.1:${OPERA_PROXY_PORT} (регион: ${OPERA_REGION})
 Tor SOCKS5     : 127.0.0.1:${TOR_PORT}
+SSH            : root@${DOMAIN}:${SSH_PORT}
 CREDS
 chmod 600 /root/3xui-credentials.txt
 
