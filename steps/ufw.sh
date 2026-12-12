@@ -65,24 +65,21 @@ if command_exists ufw || install_packages ufw &>/dev/null; then
     # порты, на которых реально слушает sshd, чтобы не потерять доступ после
     # `ufw reset`. Если порт SSH не 22, порт 22 не открываем.
     
-    # --- SSH REMAP & UFW ---
-    # Порт SSH уже выбран и экспортирован в переменной SSH_PORT шагом ssh_remap.sh
-    if [[ -n "$SSH_PORT" ]]; then
-        # Открываем конкретный выбранный порт для SSH
-        ufw allow "$SSH_PORT"
-    else
-        warn "Переменная SSH_PORT не задана, пропуск открытия порта SSH."
-    fi
-    
-    # Дополнительно открываем остальные порты
-    ufw allow 80 "$VLESS_PORT" "$HY2_PORT"
-    
+    ssh_ports=("$SSH_PORT")
+    while read -r p; do
+        [[ "$p" =~ ^[0-9]+$ ]] && ssh_ports+=("$p")
+    done < <(sshd -T 2>/dev/null | awk '$1=="port"{print $2}')
+    mapfile -t ssh_ports < <(printf '%s\n' "${ssh_ports[@]}" | sort -un)
+
+    for port in "${ssh_ports[@]}" 80 "$VLESS_PORT" "$HY2_PORT"; do
+        ufw allow "$port"
+    done
     ufw --force enable
 
     if truthy "$HY2_HOP"; then
-        success "UFW включён. Открыты: SSH ($SSH_PORT), 80, ${VLESS_PORT}, ${HY2_PORT}. Port hopping: ${HY2_HOP_RANGE}/udp → ${HY2_PORT}."
+        success "UFW включён. Открытые порты: ${ssh_ports[*]} 80 ${VLESS_PORT} ${HY2_PORT}; port hopping ${HY2_HOP_RANGE}/udp → ${HY2_PORT} (панель/подписка/Trojan-WS — за Caddy на 443)."
     else
-        success "UFW включён. Открыты: SSH ($SSH_PORT), 80, ${VLESS_PORT}, ${HY2_PORT}."
+        success "UFW включён. Открытые порты: ${ssh_ports[*]} 80 ${VLESS_PORT} ${HY2_PORT} (панель/подписка/Trojan-WS — за Caddy на 443)."
     fi
 else
     warn "UFW не найден и не удалось установить — пропущено."
