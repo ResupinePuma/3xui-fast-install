@@ -39,7 +39,6 @@ _run_step() {
 
 _run_step "Prereqs"     "$SCRIPT_DIR/prereqs.sh"
 _run_step "BBR"         "$SCRIPT_DIR/bbr.sh"
-_run_step "SSH Port Remap" "$SCRIPT_DIR/ssh_remap.sh"
 _run_step "UFW"         "$SCRIPT_DIR/ufw.sh"
 _run_step "WARP"        "$SCRIPT_DIR/warp.sh"
 _run_step "Opera Proxy" "$SCRIPT_DIR/opera-proxy.sh"
